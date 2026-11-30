@@ -1,46 +1,37 @@
 <?php
-// This page only DISPLAYS things. Saving is done by update_profile.php
-// and change_password.php.
+    require "settingsDb.php";
+    require "settingsAuth.php";
 
-require "settingsDb.php";
-require "settingsAuth.php";
+    function e($text) {
+        return htmlspecialchars($text ?? "", ENT_QUOTES, "UTF-8");
+    }
 
-// Makes text safe to print inside HTML
-function e($text) {
-    return htmlspecialchars($text ?? "", ENT_QUOTES, "UTF-8");
-}
+    $vehicleTypes = [
+        "saloon" => "Saloon",
+        "suv" => "SUV",
+        "van" => "Van",
+        "pick-up" => "Pick-up",
+        "other" => "Other"
+    ];
 
-// Vehicle types for the dropdown
-$vehicleTypes = [
-    "saloon"  => "Saloon",
-    "suv"     => "SUV",
-    "van"     => "Van",
-    "pick-up" => "Pick-up",
-    "other"   => "Other"
-];
+    $flash = $_SESSION["flash"] ?? null;
+    unset($_SESSION["flash"]);
 
-// Message left by update_profile.php or change_password.php (shown once)
-$flash = $_SESSION["flash"] ?? null;
-unset($_SESSION["flash"]);
+    $profileFlash  = ($flash && $flash["section"] === "profile")  ? $flash : null;
+    $passwordFlash = ($flash && $flash["section"] === "password") ? $flash : null;
 
-$profileFlash  = ($flash && $flash["section"] === "profile")  ? $flash : null;
-$passwordFlash = ($flash && $flash["section"] === "password") ? $flash : null;
+    $stmt = $conn->prepare(
+        "SELECT full_name, email, phone, student_id,reg_number, color, car_type
+        FROM students WHERE " . KEY_COLUMN . " = ?"
+    );
+    $stmt->bind_param("s", $studentId);
+    $stmt->execute();
+    $student = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
 
-// Load the student's details to fill the form
-$stmt = $conn->prepare(
-    "SELECT full_name, email, phone, student_id,
-            reg_number, color, car_type
-     FROM students WHERE " . KEY_COLUMN . " = ?"
-);
-$stmt->bind_param("s", $studentId);
-$stmt->bind_param("i", $studentId);
-$stmt->execute();
-$student = $stmt->get_result()->fetch_assoc();
-$stmt->close();
-
-if (!$student) {
-    die("Student not found.");
-}
+    if (!$student) {
+        die("Student not found.");
+    }
 ?>
 <!DOCTYPE html>
 <html>
@@ -68,7 +59,7 @@ if (!$student) {
                     </a>
                 </li>
                 <li>
-                    <a href="feedback.html">
+                    <a href="studentFeedback.php">
                         <i class="fa-regular fa-comment-dots"></i>
                         <span>Give Feedback</span>
                     </a>
@@ -120,27 +111,21 @@ if (!$student) {
             </div>
             <div class="setting-section">
                 <div class="setting-form-container">
-                    <form action="update_profile.php" method="POST" id="settingsForm">
+                    <form id="settingsForm">
                         <div class="row-1">
                             <div class="rol1-text">
                                 <p class="heading">Settings</p>
                                 <p class="desc">Manage your account settings and preferences</p>
                             </div>
-                            <div class="rol1-btn">
-                                <button type="submit" class="submit">
-                                    <i class="fa-solid fa-floppy-disk"></i>
-                                    <span>Save Changes</span>
-                                </button>
-                            </div>
                         </div>
-
-                        <?php if ($profileFlash):
-                            
+                        <?php
+                            if ($profileFlash):   
                         ?>
                         <div class="alert <?= $profileFlash['success'] ? 'success' : 'error' ?>">
                             <?= e($profileFlash['text']) ?>
                         </div>
-                        <?php endif;
+                        <?php 
+                            endif;
                         ?>
                         <div class="profile-info-section">
                             <div class="profile-section">
@@ -157,22 +142,19 @@ if (!$student) {
                                             <div class="full-name-box">
                                                 <label for="fullName">Full Name</label>
                                                 <input type="text" name="fullName" id="fullName" class="full-name"
-                                                placeholder="Enter full name"
-                                                value="<?= e($student['full_name']) ?>" required>
+                                                value="<?= e($student['full_name']) ?>" readonly>
                                             </div>
                                             <div class="full-name-box">
                                                 <label for="email">Email</label>
                                                 <input type="email" name="email" id="email" class="full-name"
-                                                placeholder="Enter your email"
-                                                value="<?= e($student['email']) ?>" required>
+                                                value="<?= e($student['email']) ?>" readonly>
                                             </div>
                                         </div>
                                         <div class="pr-row2">
                                             <div class="full-name-box">
                                                 <label for="telephone">Phone Number</label>
                                                 <input type="tel" name="telephone" id="telephone" class="full-name"
-                                                placeholder="+254 704 100 100"
-                                                value="<?= e($student['phone']) ?>">
+                                                value="<?= e($student['phone']) ?>" readonly>
                                             </div>
                                             <div class="full-name-box">
                                                 <label for="studentId">Student ID</label>
@@ -195,25 +177,18 @@ if (!$student) {
                                             <div class="full-name-box">
                                                 <label for="regNumber">Vehicle Number</label>
                                                 <input type="text" name="regNumber" id="regNumber" class="full-name"
-                                                placeholder="e.g, KDA 691E"
-                                                value="<?= e($student['reg_number']) ?>">
+                                                value="<?= e($student['reg_number']) ?>" readonly>
                                             </div>
                                             <div class="full-name-box">
                                                 <label for="color">Vehicle color</label>
                                                 <input type="text" name="color" id="color" class="full-name"
-                                                placeholder="e.g, silver"
-                                                value="<?= e($student['color']) ?>">
+                                                value="<?= e($student['color']) ?>" readonly>
                                             </div>
                                             <div class="full-name-box">
                                                 <label for="vehicleType">Vehicle Type</label>
-                                                <select name="vehicleType" id="vehicleType" class="full-name">
-                                                    <?php foreach ($vehicleTypes as $value => $label): ?>
-                                                    <option value="<?= $value ?>"
-                                                        <?= $student['car_type'] === $value ? 'selected' : '' ?>>
-                                                        <?= $label ?>
-                                                    </option>
-                                                    <?php endforeach; ?>
-                                                </select>
+                                                <input type="text" id="vehicleType" class="full-name"
+                                                       value="<?= e($vehicleTypes[$student['car_type']] ?? $student['car_type']) ?>" readonly>
+                                                <input type="hidden" name="vehicleType" value="<?= e($student['car_type']) ?>">
                                             </div>
                                         </div>
                                     </div>
@@ -235,7 +210,6 @@ if (!$student) {
                             <form action="passwordChange.php" method="POST"
                                   class="password-box <?= $passwordFlash ? '' : 'hidden' ?>"
                                   id="passwordBox">
-
                                 <div class="full-name-box">
                                     <label for="currentPassword">Current Password</label>
                                     <input type="password" name="currentPassword" id="currentPassword"
@@ -251,7 +225,7 @@ if (!$student) {
                                     <input type="password" name="confirmPassword" id="confirmPassword"
                                     class="full-name" minlength="8" required>
                                 </div>
-                                <button type="submit" class="submit">
+                                <button type="submit" class="submit update">
                                     <i class="fa-solid fa-floppy-disk"></i>
                                     <span>Update Password</span>
                                 </button>
@@ -263,13 +237,3 @@ if (!$student) {
         </div>
     </body>
 </html>
-
-<script>
-    // Show / hide the change password form
-    const toggleButton = document.getElementById("togglePassword");
-    const passwordBox = document.getElementById("passwordBox");
-
-    toggleButton.addEventListener("click", function () {
-        passwordBox.classList.toggle("hidden");
-    });
-</script>

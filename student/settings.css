@@ -119,140 +119,6 @@ body{
 .search--box #search:hover{
     transform: scale(1.2);
 }
-.card--container{
-    background: #fff;
-    padding: 2rem;
-    border-radius: 10px;
-}
-.card--container{
-    background: #fff;
-    padding: 2rem;
-    border-radius: 10px;
-}
-.card--wrapper{
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-}
-.main--title{
-    color: darkcyan;
-    padding-bottom: 10px;
-    font-size: 20px;
-}
-.payment--card{
-    background: rgba(229, 223, 223);
-    border-radius: 10px;
-    padding: 1.2rem;
-    width: 270px;
-    height: 150px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    transition: all 0.5s ease-in-out;
-}
-.payment--card:hover{
-    transform: translateY(-5px);
-}
-.card--header{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-}
-.amount{
-    display: flex;
-    flex-direction: column;
-}
-.title{
-    font-size: 20px;
-    font-weight: 400;
-}
-.amount--value{
-    font-size: 24px;
-    font-family: 'Courier New', Courier, monospace;
-    font-weight: 600;
-}
-#parking{
-    color: #fff;
-    padding: 1rem;
-    height: 40px;
-    width: 40px;
-    text-align: center;
-    border-radius: 50%;
-    background: red;
-}
-.card--detail{
-    font-size: 18px;
-    color: #777777;
-    letter-spacing: 2px;
-    font-family: 'Courier New', Courier, monospace;
-}
-
-.light-red{
-    background: rgb(255, 127, 127);
-}
-.light-purple{
-    background: rgb(218, 177, 218);
-}
-.light-green{
-    background: rgb(144, 238, 144);
-}
-.light-blue{
-    background: rgb(173, 216, 230);
-}
-.tabular--wrapper{
-    background: #fff;
-    margin-top: 1rem;
-    border-radius: 10px;
-    padding: 2rem;
-}
-.table--container{
-    width: 100%;
-}
-table{
-    width: 100%;
-    border-collapse: collapse;
-}
-thead{
-    background: darkcyan;
-    color: #fff;
-}
-th{
-    padding: 15px;
-    text-align: left;
-}
-tbody{
-    background: #f2f2f2;
-}
-td{
-    padding: 15px;
-    font-size: 14px;
-    color: #333;
-}
-tr:nth-child(even){
-    background: #fff;
-}
-tfoot{
-    background: darkcyan;
-}
-tfoot td{
-    padding: 15px;
-    text-align: center;
-    color: #fff;
-    font-weight: 600;
-    font-family: monospace;
-}
-.table--container button {
-    color:darkcyan;
-    background: none;
-    cursor: pointer;
-    font-size: 30px;
-}
-.table--container button:hover{
-    color: darkkhaki;
-}
-
-
 .setting-section{
     position: relative;
     background: mintcream;
@@ -298,6 +164,9 @@ tfoot td{
     font-weight: 500;
     cursor: pointer;
     transition: all 0.5s ease-in;
+}
+.submit.update{
+    margin-top: 20px;
 }
 .submit:hover{
     background: brown;
@@ -392,6 +261,7 @@ tfoot td{
 label{
     font-size: 1.4rem;
     font-weight: 600;
+    color: darkcyan;
 }
 .full-name-box{
     display: flex;
@@ -460,19 +330,4 @@ label{
 .fact{
     margin-bottom: 0;
     margin-left: 20px;
-}
-.two-fact-btn{
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 12px 18px;
-    background: darkcyan;
-    border-radius: 12px;
-    border: none;
-     transition: all 0.5s ease-in-out;
-}
-.two-fact-btn:hover{
-    cursor: pointer;
-    transform: scale(1.1);
-    background: brown;
 }
