@@ -6,7 +6,7 @@ const identification = document.getElementById('identification');
 const telephone = document.getElementById('telephone');
 const regNumber = document.getElementById('regNumber');
 const carType = document.getElementById('carType');
-const color = ocument.getElementById('color');
+const color = document.getElementById('color');
 const pass1 = document.getElementById('pass1');
 const pass2 = document.getElementById('pass2');
 
