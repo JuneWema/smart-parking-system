@@ -1,19 +1,17 @@
-
+/* This javascript file disables the book now link if at all the status is occupied
+   or if at all the status is booked not allowing the student to proceed with the process.
+*/
 const occupiedCards = document.querySelectorAll(".parking--card.occupied");
 const bookedCards = document.querySelectorAll(".parking--card.booked")
 
-//  Go through each occupied card one by one
 occupiedCards.forEach(function (card) {
-    //  Find the "Book now" link inside this card
     const bookLink = card.querySelector(".book");
 
-    //  Stop the link from working when clicked
     bookLink.addEventListener("click", function (event) {
         event.preventDefault();
     });
 
-    // 5. Change how the link looks and what it says
-    bookLink.textContent = "Not available";
+    bookLink.textContent = "Space Occupied";
     bookLink.style.opacity = "0.5";
     bookLink.style.cursor = "not-allowed";
 });
@@ -24,7 +22,7 @@ bookedCards.forEach(function (card){
         event.preventDefault();
     });
 
-    link.textContent = "Not available";
+    link.textContent = "Space Booked";
     link.style.opacity ="0.5";
     link.style.cursor = "not-allowed";
 });
