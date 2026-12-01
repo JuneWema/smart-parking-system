@@ -17,7 +17,6 @@ function feedbackRedirect($success, $text) {
     exit;
 }
 
-
 $stmt = $conn->prepare("SELECT full_name, email FROM students WHERE " . KEY_COLUMN . " = ?");
 $stmt->bind_param("s", $studentId);
 $stmt->execute();
