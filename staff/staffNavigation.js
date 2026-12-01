@@ -1,19 +1,15 @@
-// =====================================================
-// 1. SETTINGS (values that never change use const)
-// =====================================================
-const metersPerPixel = 0.5;  // 1 map pixel = 0.5 meters
-const speed = 5.0;           // car speed in meters per second
-const entryX = 85;           // where the ENTRY gate is on the map
+
+const metersPerPixel = 0.5;  
+const speed = 5.0;           
+const entryX = 85;          
 const entryY = 195;
-const laneY = 100;           // height of the main lane
-const routeLaneY = laneY + 275;  // where the dotted line turns toward the bays
-const bayStopY = 250;        // where the car stops inside a bay
-const firstBayX = 190;       // where P1 starts
+const laneY = 100;           
+const routeLaneY = laneY + 275;  
+const bayStopY = 250;        
+const firstBayX = 190;       
 const bayWidth = 130;
 
-// =====================================================
-// 2. PARKING DATA (later you can load this from PHP / database)
-// =====================================================
+
 const bays = [
   { name: "P1", status: "available" },
   { name: "P2", status: "occupied" },
@@ -25,13 +21,9 @@ const bays = [
 const colors = { available: "#1fa463", booked: "#2f6fdb", occupied: "#d6402f" };
 const labels = { available: "Available", booked: "Booked", occupied: "Occupied" };
 
-// A value that changes uses let
-let selected = 0;   // 0 means P1, 1 means P2, and so on
 
-// =====================================================
-// 3. FIND THE ELEMENTS ON THE PAGE
-// =====================================================
-const slotsGroup = document.getElementById("slots");
+let selected = 0;  
+
 const routeLine = document.getElementById("route");
 const stepsList = document.getElementById("steps");
 const titleBox = document.getElementById("title");
@@ -40,23 +32,19 @@ const distBox = document.getElementById("dist");
 const timeBox = document.getElementById("time");
 const noteBox = document.getElementById("note");
 
-// =====================================================
-// 4. SMALL HELPER FUNCTIONS
-// =====================================================
 
-// Gives the middle (x position) of a bay
 function getBayCenter(index) {
   return firstBayX + bayWidth * index + bayWidth / 2;
 }
 
-// 85.4 -> "85 m"
+
 function formatDistance(meters) {
   return Math.round(meters) + " m";
 }
 
-// 95 seconds -> "1 min 35 sec"
+
 function formatTime(seconds) {
-  // round to the nearest 5 seconds, never less than 5
+ 
   seconds = Math.round(seconds / 5) * 5;
   if (seconds < 5) {
     seconds = 5;
@@ -75,9 +63,6 @@ function formatTime(seconds) {
   return minutes + " min " + rest + " sec";
 }
 
-// =====================================================
-// 5. DRAW THE PARKING BAYS
-// =====================================================
 function drawBays() {
   let html = "";
 
@@ -86,7 +71,7 @@ function drawBays() {
     const center = getBayCenter(i);
     const color = colors[bays[i].status];
 
-    // the selected bay gets an extra class called "sel"
+    
     let cssClass = "slot";
     if (i === selected) {
       cssClass = "slot sel";
@@ -102,7 +87,6 @@ function drawBays() {
 
   slotsGroup.innerHTML = html;
 
-  // make every bay clickable
   const groups = slotsGroup.getElementsByClassName("slot");
   for (let j = 0; j < groups.length; j++) {
     groups[j].addEventListener("click", function () {
@@ -112,11 +96,9 @@ function drawBays() {
   }
 }
 
-// =====================================================
-// 6. WHEN THE USER PICKS A BAY
-// =====================================================
+
 function selectBay(index) {
-  // validation: the bay number must exist
+ 
   if (isNaN(index) || index < 0 || index >= bays.length) {
     return;
   }
@@ -124,26 +106,22 @@ function selectBay(index) {
   showRoute();
 }
 
-// =====================================================
-// 7. BUILD THE LIST OF STEPS
-// Each step has some text and a distance in pixels.
-// =====================================================
 function buildSteps(bay, index) {
   const center = getBayCenter(index);
-  const passed = index;                  // how many bays the car drives past
-  const upPx = entryY - laneY;           // from the gate up to the lane
-  const acrossPx = center - entryX;      // along the lane to the chosen bay
-  const intoBayPx = bayStopY - laneY;    // from the lane into the bay
+  const passed = index;                 
+  const upPx = entryY - laneY;           
+  const acrossPx = center - entryX;      
+  const intoBayPx = bayStopY - laneY;    
 
   const steps = [];
 
-  // Step 1: always the same
+  
   steps.push({
     text: "Drive through the ENTRY gate and head up to the main lane.",
     pixels: upPx
   });
 
-  // Steps 2 and 3: depend on how many bays we pass
+  
   if (passed > 0) {
     let word = "bays";
     if (passed === 1) {
@@ -168,7 +146,7 @@ function buildSteps(bay, index) {
     });
   }
 
-  // Last step: depends on the bay status (no distance, so pixels is 0)
+  
   if (bay.status === "occupied") {
     steps.push({ text: `${bay.name} is taken. Please choose another bay.`, pixels: 0 });
   } else if (bay.status === "booked") {
@@ -180,9 +158,6 @@ function buildSteps(bay, index) {
   return steps;
 }
 
-// =====================================================
-// 8. SHOW THE ROUTE, STEPS, DISTANCE AND TIME
-// =====================================================
 function showRoute() {
   drawBays();
 
@@ -190,12 +165,11 @@ function showRoute() {
   const color = colors[bay.status];
   const center = getBayCenter(selected);
 
-  // --- the dotted line on the map ---
   const path = `M${entryX} ${entryY} V${routeLaneY} H${center} V${bayStopY}`;
   routeLine.setAttribute("d", path);
   routeLine.style.stroke = color;
 
-  // --- the steps list and the total distance ---
+  
   const steps = buildSteps(bay, selected);
   let totalPixels = 0;
   let listHtml = "";
@@ -203,7 +177,7 @@ function showRoute() {
   for (let i = 0; i < steps.length; i++) {
     totalPixels = totalPixels + steps[i].pixels;
 
-    // only show a distance when the step has one
+    
     let distanceText = "";
     if (steps[i].pixels > 0) {
       distanceText = formatDistance(steps[i].pixels * metersPerPixel);
@@ -213,13 +187,12 @@ function showRoute() {
   }
   stepsList.innerHTML = listHtml;
 
-  // --- title, distance and time ---
   const meters = totalPixels * metersPerPixel;
   titleBox.textContent = "Route to " + bay.name;
   distBox.textContent = formatDistance(meters);
   timeBox.textContent = formatTime(meters / speed);
 
-  // --- status badge ---
+  
   badgeBox.textContent = labels[bay.status];
   badgeBox.style.background = color;
   if (bay.status === "booked") {
@@ -228,7 +201,6 @@ function showRoute() {
     badgeBox.style.color = "#fff";
   }
 
-  // --- note under the map ---
   if (bay.status === "available") {
     noteBox.textContent = "Green route: this bay is free.";
   } else if (bay.status === "booked") {
@@ -239,9 +211,6 @@ function showRoute() {
   noteBox.style.borderLeft = "5px solid " + color;
 }
 
-// =====================================================
-// 9. START THE PAGE
-// =====================================================
 if (slotsGroup && routeLine && stepsList) {
   showRoute();
 } else {
