@@ -1,6 +1,6 @@
 <?php
 session_start();
-require __DIR__ . '/visitorDp.php';
+require __DIR__ . '/visitorDb.php';
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['visitor_id']) || $_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -35,9 +35,10 @@ $insert->execute([$_SESSION['visitor_id'], $purpose, $code, $created, $expires])
 
 echo json_encode([
     'success' => true,
-    'code'    => $code,
+    'code' => $code,
     'created' => date('d-m-Y H:i', strtotime($created)),
     'expires' => date('d-m-Y H:i', strtotime($expires)),
     'purpose' => ucfirst($purpose),
-    'name'    => $_SESSION['full_name']
+    'name' => $_SESSION['full_name']
 ]);
+?>
