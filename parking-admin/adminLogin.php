@@ -9,7 +9,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $workId = trim($_POST['workId'] ?? '');
 $password  = $_POST['password'] ?? '';
 
-// Server-side check
 if (!preg_match('/^\d{6}$/', $workId) || $password === '') {
     header('Location: adminLogin.html?error=1');
     exit;
@@ -32,6 +31,6 @@ if ($admin && password_verify($password, $admin['password_hash'])) {
     exit;
 }
 
-// Same message whether the ID or the password was wrong
 header('Location: adminLogin.html?error=1');
 exit;
+?>

@@ -1,20 +1,15 @@
 <?php
-//echo '<pre>'; print_r($_POST); echo '</pre>'; exit;
-// register.php: handles the student registration form
- 
 
 const DB_HOST = 'localhost';
 const DB_NAME = 'smart-parking';
 const DB_USER = 'root';  
 const DB_PASS = '';         
  
-// Only accept POST requests
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: adminRegistration.html');
     exit;
 }
  
-// Small helper to show errors and stop
 function fail(array $errors): void
 {
     http_response_code(400);
@@ -27,7 +22,6 @@ function fail(array $errors): void
     exit;
 }
  
-// ---------- 1. Collect input ----------
 $fullName       = trim($_POST['fullName'] ?? '');
 $email          = strtolower(trim($_POST['email'] ?? ''));
 $identification = trim($_POST['identification'] ?? '');
@@ -35,7 +29,6 @@ $telephone      = preg_replace('/\s+/', '', trim($_POST['telephone'] ?? ''));
 $pass1          = $_POST['pass1'] ?? '';
 $pass2          = $_POST['pass2'] ?? '';
  
-// ---------- 2. Validate (never trust JS alone) ----------
 $errors = [];
  
 if ($fullName === '' || mb_strlen($fullName) > 100) {
@@ -70,14 +63,13 @@ if ($errors) {
     fail($errors);
 }
  
-// ---------- 3. Connect to the database ----------
 try {
     $pdo = new PDO(
         'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4',
         DB_USER,
         DB_PASS,
         [
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]
     );
@@ -86,7 +78,6 @@ try {
     exit('Could not connect to the database. Check the settings at the top of staffRegistation.php.');
 }
  
-// ---------- 4. Check for duplicates ----------
 $check = $pdo->prepare('SELECT work_id, email FROM admins WHERE work_id = ? OR email = ?');
 $check->execute([$identification, $email]);
  
@@ -103,7 +94,6 @@ if ($errors) {
     fail(array_values(array_unique($errors)));
 }
  
-// ---------- 5. Hash the password and insert ----------
 $hash = password_hash($pass1, PASSWORD_DEFAULT);
  
 try {
@@ -113,7 +103,6 @@ try {
     );
     $stmt->execute([$identification, $fullName, $email, $telephone, $hash]);
 } catch (PDOException $e) {
-    // 23000 = duplicate key (e.g. two people registering at the same moment)
     if ($e->getCode() === '23000') {
         fail(['An account with that work ID or email already exists.']);
     }
@@ -121,7 +110,7 @@ try {
     exit('Something went wrong while saving your account. Please try again.');
 }
  
-// ---------- 6. Success: go to the login page ----------
 header('Location: /smart-parking-system/parking-admin/adminLogin.html');
 exit;
+?>
  
