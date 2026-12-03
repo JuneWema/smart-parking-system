@@ -42,7 +42,7 @@ $codes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     </a>
                 </li>
                 <li>
-                    <a href="visitorFeedback.html">
+                    <a href="visitorFeedback.php">
                         <i class="fa-regular fa-comment-dots"></i>
                         <span>Give Feedback</span>
                     </a>
@@ -108,12 +108,12 @@ $codes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             <div class="form-detail">
                                 <label for="fullName">Full Name</label>
                                 <input type="text" id="fullName" readonly
-                                value="<?= htmlspecialchars($visitor['full_name']) ?>">
+                                value="<?= htmlspecialchars($visitor['full_name']) ?>" readonly>
                             </div>
                             <div class="form-detail">
                                 <label for="idNumber">ID Number</label>
                                 <input type="text" id="idNumber" readonly
-                                value="<?= htmlspecialchars($visitor['visitor_id']) ?>">
+                                value="<?= htmlspecialchars($visitor['visitor_id']) ?>" readonly>
                             </div>
                             <div class="form-detail">
                                 <label for="purposeVisit">Purpose of visit</label>
@@ -147,18 +147,12 @@ $codes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="access-code-display" id="accessCode">
                             ------
                         </div>
-                        <div class="code-expiry">
-                            <span>
-                                <i class="fa-regular fa-calendar"></i>
-                            </span>
-                            <span id="expiryDisplay"> 10-12-2026 </span>
-                        </div>
-                        <div class="code-info">
+                        <div class="code-info block">
                             <span>
                                 <i class="fa-solid fa-circle-exclamation"></i>
                             </span>
                            <p>The generated code expires after 24 hours</p>
-                        </div> 
+                        </div>
                     </div>
                 </section>
             </div>
@@ -174,7 +168,6 @@ $codes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <tbody id="accessCodeTable">
                             <?php foreach ($codes as $c):
                             $active = strtotime($c['expires_at']) > time(); ?>
-
                             <tr>
                                 <td><?= date('d-m-Y H:i', strtotime($c['created_at'])) ?></td>
                                 <td><?= htmlspecialchars($visitor['full_name']) ?></td>
@@ -185,52 +178,11 @@ $codes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             </tr>
                             <?php endforeach; ?>
                         </tbody>
-                       <!-- <thead>
-                            <tr>
-                                <th>Date Generated</th>
-                                <th>Visitor Name</th>
-                                <th>Purpose</th>
-                                <th>Access Code</th>
-                                <th>Valid Until</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="accessCodeTable">
-                            <tr>
-                                <td> 10-12-2026</td>
-                                <td>Ntokozo Mbambo</td>
-                                <td>Meeting</td>
-                                <td>482961</td>
-                                <td>10-12-2026</td>
-                                <td class="actives">Active</td>
-                            </tr>
-                            <tr>
-                                <td> 12-06-2026</td>
-                                <td>Ntokozo Mbambo</td>
-                                <td>Event</td>
-                                <td>345786</td>
-                                <td>12-06-2026</td>
-                                <td class="expire">Expired</td>
-                            </tr>
-                            <tr>
-                                <td> 01-03-2026</td>
-                                <td>Ntokozo Mbambo</td>
-                                <td>Interview</td>
-                                <td>786543</td>
-                                <td>01-03-2026</td>
-                                <td class="expire">Expired</td>
-                            </tr>
-                        </tbody>
-                        <tfoot>
-                            <tr>
-                                <td colspan="6">Karibu Tena Strathmore University</td>
-                            </tr>
-                        </tfoot> -->
                     </table>
                 </div>
             </div>
 
         </div>
-            <script src="access.js"></script>
+        <script src="access.js"></script>
     </body>
 </html>
