@@ -1,9 +1,39 @@
 <?php
+
 include "db.php";
 
 $studentResult = $conn->query("SELECT * FROM student_feedback ORDER BY created_at DESC");
 $staffResult = $conn->query("SELECT * FROM staff_feedback ORDER BY created_at DESC");
 $visitorResult = $conn->query("SELECT * FROM visitor_feedback ORDER BY created_at DESC");
+
+function getRatingCounts($conn, $table) {
+    $allowed = ['student_feedback', 'staff_feedback', 'visitor_feedback'];
+    if (!in_array($table, $allowed)) return [0, 0, 0, 0, 0];
+    $counts = [1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0];
+    $result = $conn->query("SELECT rating, COUNT(*) AS total FROM $table GROUP BY rating");
+    while ($row = $result->fetch_assoc()) {
+        $counts[(int)$row['rating']] = (int)$row['total'];
+    }
+    return array_values($counts);
+}
+$ratingChart = [
+    'students' => getRatingCounts($conn, 'student_feedback'),
+    'staffs' => getRatingCounts($conn, 'staff_feedback'),
+    'visitors' => getRatingCounts($conn, 'visitor_feedback'),
+];
+$expResult = $conn->query("
+    SELECT experience, COUNT(*) AS total FROM (
+        SELECT experience FROM student_feedback
+        UNION ALL SELECT experience FROM staff_feedback
+        UNION ALL SELECT experience FROM visitor_feedback
+    ) AS all_feedback
+    GROUP BY experience
+");
+$expChart = ['labels' => [], 'data' => []];
+while ($row = $expResult->fetch_assoc()) {
+    $expChart['labels'][] = $row['experience'];
+    $expChart['data'][]   = (int)$row['total'];
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -13,11 +43,6 @@ $visitorResult = $conn->query("SELECT * FROM visitor_feedback ORDER BY created_a
         <title>Admin - Feedback</title>
         <script src="https://kit.fontawesome.com/6c491f9239.js"></script>
         <link rel="stylesheet" href="feedbackManagement.css"> 
-        <!-- <style>
-            table { border-collapse: collapse; width: 100%; }
-            th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
-            th { background: #f2f2f2; }
-        </style> -->
     </head>
     <body>
         <div class="sidebar">
@@ -83,6 +108,13 @@ $visitorResult = $conn->query("SELECT * FROM visitor_feedback ORDER BY created_a
                     <img src="../images/parking-placeholder.png" alt="Parking Administrator">
                 </div>
             </div>
+            <section class="feedback">
+                <h1>Feedback Overview</h1>
+                <div class="chart-row">
+                    <div class="chart-box"><canvas id="ratingChart"></canvas></div>
+                        <div class="chart-box"><canvas id="experienceChart"></canvas></div>
+                </div>
+            </section>
             <section class="feedback">
             <h1>Student Feedback</h1>
 
@@ -161,6 +193,49 @@ $visitorResult = $conn->query("SELECT * FROM visitor_feedback ORDER BY created_a
                     </tbody>
                 </thead>
             </table>
-        </div>  
+        </div> 
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+
+            const ratings = <?= json_encode($ratingChart) ?>;
+            const exp = <?= json_encode($expChart) ?>;
+
+            new Chart(document.getElementById('ratingChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['1 ★', '2 ★', '3 ★', '4 ★', '5 ★'],
+                    datasets: [
+                        { label: 'Students', data: ratings.students, backgroundColor: '#2eb67d' },
+                        { label: 'Staff',    data: ratings.staffs,   backgroundColor: 'darkcyan' },
+                        { label: 'Visitors', data: ratings.visitors, backgroundColor: 'darkkhaki' }
+                    ]
+                 },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { title: { display: true, text: 'Ratings by User Type' } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+
+            new Chart(document.getElementById('experienceChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: exp.labels,
+                    datasets: [{
+                        data: exp.data,
+                        backgroundColor: ['#2eb67d', 'darkcyan', 'darkkhaki', '#e0524d', '#9b59b6', '#95a5a6']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: { display: true, text: 'Overall Experience' },
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        </script>
     </body>
 </html>

@@ -2,6 +2,29 @@
 include "db.php";
 
 $result = $conn->query("SELECT * FROM access_codes ORDER BY created_at DESC");
+$purposeChart = ['labels' => [], 'data' => []];
+$pRes = $conn->query("SELECT purpose, COUNT(*) AS total FROM access_codes GROUP BY purpose");
+while ($row = $pRes->fetch_assoc()) {
+    $purposeChart['labels'][] = $row['purpose'];
+    $purposeChart['data'][]   = (int)$row['total'];
+}
+$perDay = [];
+$dRes = $conn->query("
+    SELECT DATE(created_at) AS day, COUNT(*) AS total
+    FROM access_codes
+    WHERE created_at >= CURDATE() - INTERVAL 13 DAY
+    GROUP BY DATE(created_at)
+");
+while ($row = $dRes->fetch_assoc()) {
+    $perDay[$row['day']] = (int)$row['total'];
+}
+
+$dailyChart = ['labels' => [], 'data' => []];
+for ($i = 13; $i >= 0; $i--) {
+    $day = date('Y-m-d', strtotime("-$i days"));
+    $dailyChart['labels'][] = date('M j', strtotime($day));
+    $dailyChart['data'][]   = $perDay[$day] ?? 0;
+}
 
 ?>
 <!DOCTYPE html>
@@ -78,6 +101,13 @@ $result = $conn->query("SELECT * FROM access_codes ORDER BY created_at DESC");
                 </div>
             </div>
             <section class="access">
+                <h1>Access Codes Overview</h1>
+                <div class="chart-row">
+                    <div class="chart-box"><canvas id="purposeChart"></canvas></div>
+                        <div class="chart-box"><canvas id="dailyChart"></canvas></div>
+                </div>
+            </section>
+            <section class="access">
             <h1>Generated Access Codes Records</h1>
 
             <table>
@@ -107,5 +137,46 @@ $result = $conn->query("SELECT * FROM access_codes ORDER BY created_at DESC");
             </table>
             </section>
         </div>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            const purpose = <?= json_encode($purposeChart) ?>;
+            const daily   = <?= json_encode($dailyChart) ?>;
+
+            new Chart(document.getElementById('purposeChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: purpose.labels,
+                    datasets: [{
+                        data: purpose.data,
+                        backgroundColor: ['darkcyan', '#2eb67d', 'darkkhaki', 'khaki', '#9b59b6', '#95a5a6']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: { display: true, text: 'Visits by Purpose' },
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+
+            new Chart(document.getElementById('dailyChart'), {
+                type: 'bar',
+                data: {
+                    labels: daily.labels,
+                    datasets: [{ label: 'Codes generated', data: daily.data, backgroundColor: '#95a5a6' }]
+                }, 
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: { display: true, text: 'Codes Generated (Last 14 Days)' },
+                        legend: { display: false }
+                    },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+        </script>
     </body>
 </html>

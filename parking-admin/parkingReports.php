@@ -4,6 +4,26 @@ include "db.php";
 $studentResult = $conn->query("SELECT * FROM students ORDER BY created_at DESC");
 $staffResult = $conn->query("SELECT * FROM staffs ORDER BY created_at DESC");
 $visitorResult = $conn->query("SELECT * FROM visitors ORDER BY created_at DESC");
+function getCounts($conn, $table) {
+    $allowed = ['students', 'staffs', 'visitors'];
+    if (!in_array($table, $allowed)) return ['users' => 0, 'cars' => 0];
+
+    $row = $conn->query(
+        "SELECT COUNT(*) AS users, COUNT(DISTINCT reg_number) AS cars FROM $table"
+    )->fetch_assoc();
+
+    return ['users' => (int)$row['users'], 'cars' => (int)$row['cars']];
+}
+
+$students = getCounts($conn, 'students');
+$staffs   = getCounts($conn, 'staffs');
+$visitors = getCounts($conn, 'visitors');
+
+$overview = [
+    'labels' => ['Students', 'Staffs', 'Visitors'],
+    'users'  => [$students['users'], $staffs['users'], $visitors['users']],
+    'cars'   => [$students['cars'],  $staffs['cars'],  $visitors['cars']],
+];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -78,6 +98,10 @@ $visitorResult = $conn->query("SELECT * FROM visitors ORDER BY created_at DESC")
                     <img src="../images/parking-placeholder.png" alt="Parking Administrator">
                 </div>
             </div>
+            <section class="report">
+                <h1>Users and Cars Overview</h1>
+                <div class="chart-box"><canvas id="overviewChart"></canvas></div>
+            </section>
             <section class="report">
             <h1>Students Report</h1>
 
@@ -173,6 +197,27 @@ $visitorResult = $conn->query("SELECT * FROM visitors ORDER BY created_at DESC")
                     </thead>
             </table>
                     </section>
-        </div>  
+        </div>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            const overview = <?= json_encode($overview) ?>;
+
+            new Chart(document.getElementById('overviewChart'), {
+            type: 'bar',
+            data: {
+            labels: overview.labels,
+            datasets: [
+                { label: 'Users', data: overview.users, backgroundColor: 'darkcyan' },
+                { label: 'Cars',  data: overview.cars,  backgroundColor: 'darkkhaki' }
+            ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'top' } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+            });
+        </script>  
     </body>
 </html>

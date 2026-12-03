@@ -4,6 +4,38 @@ include "db.php";
 $studentResult = $conn->query("SELECT * FROM students ORDER BY created_at DESC");
 $staffResult = $conn->query("SELECT * FROM staffs ORDER BY created_at DESC");
 $visitorResult = $conn->query("SELECT * FROM visitors ORDER BY created_at DESC");
+
+$userCounts = [
+    'labels' => ['Students', 'Staffs', 'Visitors'],
+    'data'   => [
+        (int)$conn->query("SELECT COUNT(*) AS c FROM students")->fetch_assoc()['c'],
+        (int)$conn->query("SELECT COUNT(*) AS c FROM staffs")->fetch_assoc()['c'],
+        (int)$conn->query("SELECT COUNT(*) AS c FROM visitors")->fetch_assoc()['c'],
+    ],
+];
+
+$typeResult = $conn->query("
+    SELECT category, car_type, COUNT(*) AS total FROM (
+        SELECT 'Students' AS category, car_type FROM students
+        UNION ALL SELECT 'Staffs', car_type FROM staffs
+        UNION ALL SELECT 'Visitors', car_type FROM visitors
+    ) AS all_users
+    GROUP BY category, car_type
+");
+
+$categories = ['Students', 'Staffs', 'Visitors'];
+$matrix = []; 
+while ($row = $typeResult->fetch_assoc()) {
+    $matrix[$row['car_type']][$row['category']] = (int)$row['total'];
+}
+
+$carTypeChart = ['labels' => $categories, 'datasets' => []];
+foreach ($matrix as $type => $counts) {
+    $carTypeChart['datasets'][] = [
+        'label' => $type,
+        'data'  => array_map(fn($c) => $counts[$c] ?? 0, $categories),
+    ];
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -78,7 +110,14 @@ $visitorResult = $conn->query("SELECT * FROM visitors ORDER BY created_at DESC")
                     <img src="../images/parking-placeholder.png" alt="Parking Administrator">
                 </div>
             </div>
-             <section class="manage">
+            <section class="manage">
+                <h1>Users Overview</h1>
+               <div class="chart-row">
+                    <div class="chart-box"><canvas id="userChart"></canvas></div>
+                    <div class="chart-box"><canvas id="carTypeChart"></canvas></div>
+                </div>
+            </section>
+            <section class="manage">
             <h1>Manage Students</h1>
             <div class="add_user">
                 <h3>Add a Student</h3>
@@ -183,18 +222,47 @@ $visitorResult = $conn->query("SELECT * FROM visitors ORDER BY created_at DESC")
             </table>
                 </section> 
         </div> 
-        
-        <!-- <div id="editModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); align-items:center; justify-content:center;">
-            <div style="background:#fff; padding:20px; border-radius:8px; min-width:300px;">
-                <h3>Edit User</h3>
-                <input type="hidden" id="editType">
-                <input type="hidden" id="editId">
-                <p><label>Phone<br><input type="text" id="editPhone"></label></p>
-                <p><label>Vehicle Number<br><input type="text" id="editReg"></label></p>
-                <p><label>Vehicle Type<br><input type="text" id="editCar"></label></p>
-                <button type="button" id="saveEdit">Save</button>
-                <button type="button" id="cancelEdit">Cancel</button>
-            </div>
-        </div> --> 
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            const userCounts = <?= json_encode($userCounts) ?>;
+            const carTypes   = <?= json_encode($carTypeChart) ?>;
+
+            const palette = ['darkcyan', '#2eb67d', 'darkkhaki', 'khaki','#9b59b6', '#95a5a6'];
+
+            new Chart(document.getElementById('userChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: userCounts.labels,
+                    datasets: [{ data: userCounts.data, backgroundColor: palette.slice(0, 3) }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: { display: true, text: 'Users by Category' },
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+
+            carTypes.datasets.forEach((d, i) => d.backgroundColor = palette[i % palette.length]);
+
+            new Chart(document.getElementById('carTypeChart'), {
+                type: 'bar',
+                data: carTypes,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: { display: true, text: 'Vehicle Types by Category' },
+                        legend: { position: 'bottom' }
+                    },
+                    scales: {
+                        x: { stacked: true },
+                        y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }
+                    } 
+                }
+            });
+        </script>
     </body>
 </html>
