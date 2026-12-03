@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <script src="https://kit.fontawesome.com/6c491f9239.js"></script>
+        <link rel="stylesheet" href="parkingSpaces.css">  
+        <title>Parking Spaces</title>
+    </head>
+        <div class="sidebar">
+            <div class="logo"></div>
+            <ul class="menu">
+                <li>
+                    <a href="adminDashboard.html">
+                        <i class="fa-regular fa-house"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="ParkingSpaces.html">
+                        <i class="fa-solid fa-square-parking"></i>
+                        <span>Parking Spaces</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="userManagement.php">
+                        <i class="fa-solid fa-users"></i>
+                        <span>Manage Users</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="visitorAccess.php">
+                        <i class="fa-solid fa-question"></i>
+                        <span>Visitor Requests</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="parkingReports.php">
+                        <i class="fa-solid fa-chart-simple"></i>
+                        <span>Parking Reports</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="feedbackManagement.php">
+                        <i class="fa-regular fa-comment-dots"></i>
+                        <span>Feedback Management</span>
+                    </a>
+                </li>
+                <li class="logout">
+                    <a href="../role-selection/roleSelection.html">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Log out</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="main--content">
+            <div class="header--wrapper">
+                <div class="header--title">
+                    <span>Hello,</span>
+                    <h2>Welcome Back</h2>
+                </div>
+                <div class="user--info">
+                    <div class="search--box">
+                        <i class="fa-solid fa-magnifying-glass" id="search"></i>
+                        <input type="text" placeholder="search"> 
+                    </div>
+                    <img src="../images/studentDp.jpg" alt="Joyce Omondi">
+                </div>
+            </div>
+            <div class="card--container">
+                <h3 class="main--title">Today's data</h3>
+                <div class="card--wrapper">
+                    <div class="parking--card light-purple">
+                        <div class="card--header">
+                            <div class="space">
+                                <span class="title">Total Spaces</span>
+                                <span class="space--value" data-stat="total">0</span>
+                            </div>
+                            <i class="fa-solid fa-car parking--icon" style="background: purple;"></i>
+                        </div>
+                        <span class="card--detail">**** **** ****</span>
+                    </div>
+                    <div class="parking--card light-green">
+                        <div class="card--header">
+                            <div class="space">
+                                <span class="title">Available Spaces</span>
+                                <span class="space--value" data-stat="available">0</span>
+                            </div>
+                            <i class="fa-solid fa-car parking--icon" style="background: darkgreen;"></i>
+                        </div>
+                        <span class="card--detail">**** **** ****</span>
+                    </div>
+                    <div class="parking--card light-blue">
+                        <div class="card--header">
+                            <div class="space">
+                                <span class="title">Booked Spaces</span>
+                                <span class="space--value" data-stat="booked">0</span>
+                            </div>
+                            <i class="fa-solid fa-car parking--icon" style="background: darkblue;"></i>
+                        </div>
+                        <span class="card--detail">**** **** ****</span>
+                    </div>
+                    <div class="parking--card light-red">
+                        <div class="card--header">
+                            <div class="space">
+                                <span class="title">Occupied Spaces</span>
+                                <span class="space--value" data-stat="occupied">0</span>
+                            </div>
+                            <i class="fa-solid fa-car parking--icon"></i>
+                        </div>
+                        <span class="card--detail">**** **** ****</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="parking--sections">
+                <div class="section--heading">
+                    <div>
+                        <h2>Parking Spaces</h2>
+                        <p>Click a space to edit it, or add a new one</p>
+                    </div>
+                    <div class="section--actions">
+                        <button class="add--btn" id="addSpaceBtn"><i class="fa-solid fa-plus"></i> Add Space</button>
+                        <span class="live--status">
+                            <i class="fa-solid fa-circle"></i>
+                            Live Updates</span>
+                    </div>
+                </div>
+                <div class="parking--grid" id="parkingGrid"></div>
+            </div>
+        </div>
+        <div class="modal" id="spaceModal">
+            <div class="modal--box">
+                <h3 id="modalTitle">Add Parking Space</h3>
+                <form id="spaceForm">
+                    <label for="spaceName">Space name</label>
+                    <input type="text" id="spaceName" maxlength="20" placeholder="e.g. P6">
+                    <label for="spaceStatus">Status</label>
+                    <select id="spaceStatus">
+                        <option value="available">Available</option>
+                        <option value="booked">Booked</option>
+                    </select>
+                    <small id="sensorNote"></small>
+                    <small>"Occupied" is set automatically by the parking sensor.</small>
+                    <div id="spaceError"></div>
+                    <div class="modal--buttons">
+                        <button type="submit" class="btn--save">Save</button>
+                        <button type="button" class="btn--cancel" id="cancelSpace">Cancel</button>
+                        <button type="button" class="btn--delete" id="deleteSpace">Delete</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <script src="parking.js"></script>
+    </body>
+</html>
