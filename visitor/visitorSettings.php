@@ -1,45 +1,38 @@
 <?php
-// This page only DISPLAYS things. Saving is done by update_profile.php
-// and change_password.php.
 
-require "visitorSettingsDb.php";
-require "visitorSettingsAuth.php";
+    require "visitorSettingsDb.php";
+    require "visitorSettingsAuth.php";
 
-// Makes text safe to print inside HTML
-function e($text) {
-    return htmlspecialchars($text ?? "", ENT_QUOTES, "UTF-8");
-}
+    function e($text) {
+        return htmlspecialchars($text ?? "", ENT_QUOTES, "UTF-8");
+    }
 
-// Vehicle types for the dropdown
-$vehicleTypes = [
-    "saloon"  => "Saloon",
-    "suv"     => "SUV",
-    "van"     => "Van",
-    "pick-up" => "Pick-up",
-    "other"   => "Other"
-];
+    $vehicleTypes = [
+        "saloon" => "Saloon",
+        "suv" => "SUV",
+        "van" => "Van",
+        "pick-up" => "Pick-up",
+        "other" => "Other"
+    ];
 
-// Message left by update_profile.php or change_password.php (shown once)
-$flash = $_SESSION["flash"] ?? null;
-unset($_SESSION["flash"]);
+    $flash = $_SESSION["flash"] ?? null;
+    unset($_SESSION["flash"]);
 
-$profileFlash  = ($flash && $flash["section"] === "profile")  ? $flash : null;
-$passwordFlash = ($flash && $flash["section"] === "password") ? $flash : null;
+    $profileFlash  = ($flash && $flash["section"] === "profile")  ? $flash : null;
+    $passwordFlash = ($flash && $flash["section"] === "password") ? $flash : null;
 
-// Load the visitor's details to fill the form
-$stmt = $conn->prepare(
-    "SELECT full_name, email, phone, visitor_id,
-            reg_number, color, car_type
-     FROM visitors WHERE " . KEY_COLUMN . " = ?"
-);
-$stmt->bind_param("s", $visitorId);
-$stmt->execute();
-$visitor = $stmt->get_result()->fetch_assoc();
-$stmt->close();
+    $stmt = $conn->prepare(
+       "SELECT full_name, email, phone, visitor_id, reg_number, color, car_type
+        FROM visitors WHERE " . KEY_COLUMN . " = ?"
+    );
+    $stmt->bind_param("s", $visitorId);
+    $stmt->execute();
+    $visitor = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
 
-if (!$visitor) {
-    die("visitor not found.");
-}
+    if (!$visitor) {
+        die("visitor not found.");
+    }
 ?>
 <!DOCTYPE html>
 <html>
@@ -67,7 +60,7 @@ if (!$visitor) {
                     </a>
                 </li>
                 <li>
-                    <a href="visitorFeedback.html">
+                    <a href="visitorFeedback.php">
                         <i class="fa-regular fa-comment-dots"></i>
                         <span>Give Feedback</span>
                     </a>
@@ -126,12 +119,6 @@ if (!$visitor) {
                                 <p class="heading">Settings</p>
                                 <p class="desc">Manage your account settings and preferences</p>
                             </div>
-                            <div class="rol1-btn">
-                                <button type="submit" class="submit">
-                                    <i class="fa-solid fa-floppy-disk"></i>
-                                    <span>Save Changes</span>
-                                </button>
-                            </div>
                         </div>
 
                         <?php if ($profileFlash):
@@ -158,13 +145,13 @@ if (!$visitor) {
                                                 <label for="fullName">Full Name</label>
                                                 <input type="text" name="fullName" id="fullName" class="full-name"
                                                 placeholder="Enter full name"
-                                                value="<?= e($visitor['full_name']) ?>" required>
+                                                value="<?= e($visitor['full_name']) ?>" readonly>
                                             </div>
                                             <div class="full-name-box">
                                                 <label for="email">Email</label>
                                                 <input type="email" name="email" id="email" class="full-name"
                                                 placeholder="Enter your email"
-                                                value="<?= e($visitor['email']) ?>" required>
+                                                value="<?= e($visitor['email']) ?>" readonly>
                                             </div>
                                         </div>
                                         <div class="pr-row2">
@@ -172,7 +159,7 @@ if (!$visitor) {
                                                 <label for="telephone">Phone Number</label>
                                                 <input type="tel" name="telephone" id="telephone" class="full-name"
                                                 placeholder="+254 704 100 100"
-                                                value="<?= e($visitor['phone']) ?>">
+                                                value="<?= e($visitor['phone']) ?>" readonly>
                                             </div>
                                             <div class="full-name-box">
                                                 <label for="nationalId">National ID</label>
@@ -196,24 +183,19 @@ if (!$visitor) {
                                                 <label for="regNumber">Vehicle Number</label>
                                                 <input type="text" name="regNumber" id="regNumber" class="full-name"
                                                 placeholder="e.g, KDA 691E"
-                                                value="<?= e($visitor['reg_number']) ?>">
+                                                value="<?= e($visitor['reg_number']) ?>" readonly>
                                             </div>
                                             <div class="full-name-box">
                                                 <label for="color">Vehicle color</label>
                                                 <input type="text" name="color" id="color" class="full-name"
                                                 placeholder="e.g, silver"
-                                                value="<?= e($visitor['color']) ?>">
+                                                value="<?= e($visitor['color']) ?>" readonly>
                                             </div>
                                             <div class="full-name-box">
                                                 <label for="vehicleType">Vehicle Type</label>
-                                                <select name="vehicleType" id="vehicleType" class="full-name">
-                                                    <?php foreach ($vehicleTypes as $value => $label): ?>
-                                                    <option value="<?= $value ?>"
-                                                        <?= $visitor['car_type'] === $value ? 'selected' : '' ?>>
-                                                        <?= $label ?>
-                                                    </option>
-                                                    <?php endforeach; ?>
-                                                </select>
+                                                <input type="text" id="vehicleType" class="full-name"
+                                                       value="<?= e($vehicleTypes[$visitor['car_type']] ?? $visitor['car_type']) ?>" readonly>
+                                                <input type="hidden" name="vehicleType" value="<?= e($visitor['car_type']) ?>">
                                             </div>
                                         </div>
                                     </div>
@@ -226,19 +208,7 @@ if (!$visitor) {
                         <div class="profile-section">
                             <p class="sec-heading">Security</p>
                             <p class="sec-desc">Manage your password and account security</p>
-                            <div class="sec-rol1">
-                                <div class="pass">
-                                    <label for="password">Password</label>
-                                    <p class="pass-text">********</p>
-                                </div>
-                                <div class="pass-change-btn">
-                                    <button type="button" class="pass-ch-btn" id="togglePassword">
-                                        <i class="fa-solid fa-lock"></i>
-                                        <span class="pass-ch-text">Change Password</span>
-                                    </button>
-                                </div>
-                            </div>
-
+                        
                             <?php if ($passwordFlash): ?>
                             <div class="alert <?= $passwordFlash['success'] ? 'success' : 'error' ?>">
                                 <?= e($passwordFlash['text']) ?>
@@ -263,7 +233,7 @@ if (!$visitor) {
                                     <input type="password" name="confirmPassword" id="confirmPassword"
                                     class="full-name" minlength="8" required>
                                 </div>
-                                <button type="submit" class="submit">
+                                <button type="submit" class="submit update">
                                     <i class="fa-solid fa-floppy-disk"></i>
                                     <span>Update Password</span>
                                 </button>
@@ -273,14 +243,5 @@ if (!$visitor) {
                 </div>
             </div>
         </div>
-        <script>
-            // Show / hide the change password form
-            const toggleButton = document.getElementById("togglePassword");
-            const passwordBox = document.getElementById("passwordBox");
-
-            toggleButton.addEventListener("click", function () {
-            passwordBox.classList.toggle("hidden");
-            });
-        </script>
     </body>
 </html>

@@ -1,21 +1,23 @@
 <?php
-session_start();
 
-define("KEY_COLUMN", "visitor_id");          // the unique column in the staffs table
+    session_start();
 
-if (!isset($_SESSION["visitor_id"])) {
-    header("Location: visitorLogin.php");    // your STAFF login page
-    exit;
-}
+    define("KEY_COLUMN", "visitor_id");        
 
-$visitorId = $_SESSION["visitor_id"];
+    if (!isset($_SESSION["visitor_id"])) {
+        header("Location: visitorLogin.php"); 
+        exit;
+    }
 
-function redirectWithMessage($section, $success, $text) {
-    $_SESSION["flash"] = [
-        "section" => $section,
-        "success" => $success,
-        "text"    => $text
-    ];
-    header("Location: visitorSettings.php"); 
-    exit;
-}
+    $visitorId = $_SESSION["visitor_id"];
+
+    function redirectWithMessage($section, $success, $text) {
+        $_SESSION["flash"] = [
+            "section" => $section,
+            "success" => $success,
+            "text" => $text
+        ];
+        header("Location: visitorSettings.php"); 
+        exit;
+    }
+?>
