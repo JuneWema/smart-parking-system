@@ -16,7 +16,7 @@
        $_SESSION["flash"] = [
             "section" => $section,
             "success" => $success,
-            "text"    => $text
+            "text" => $text
         ];
         header("Location: settings.php");
         exit;

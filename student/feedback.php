@@ -27,14 +27,14 @@ if (!$student) {
     feedbackRedirect(false, "We could not find your account.");
 }
 
-$name       = $student["full_name"];
-$email      = $student["email"];
-$type       = $_POST["type"] ?? "";
+$name = $student["full_name"];
+$email = $student["email"];
+$type = $_POST["type"] ?? "";
 $experience = $_POST["experience"] ?? "";
-$rating     = (int) ($_POST["rating"] ?? 0);
-$message    = trim($_POST["message"] ?? "");
+$rating = (int) ($_POST["rating"] ?? 0);
+$message = trim($_POST["message"] ?? "");
 
-$allowed_types       = ["suggestions", "bug-report", "compliment", "complaint", "other"];
+$allowed_types = ["suggestions", "bug-report", "compliment", "complaint", "other"];
 $allowed_experiences = ["Terrible", "Bad", "Okay", "Good", "Excellent"];
 
 if (!in_array($type, $allowed_types, true)) {
